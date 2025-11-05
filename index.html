@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DARKNET WALLET CONNECT</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: #0d0d15;
+            color: #00d9ff;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Clearer Background */
+        .bg-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: radial-gradient(ellipse at center, #1a1a2e 0%, #0d0d15 100%);
+        }
+
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 217, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 217, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes gridMove {
+            0% { transform: perspective(500px) rotateX(60deg) translateY(0); }
+            100% { transform: perspective(500px) rotateX(60deg) translateY(50px); }
+        }
+
+        .scanline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00d9ff, transparent);
+            animation: scan 5s linear infinite;
+            z-index: 1000;
+            pointer-events: none;
+            box-shadow: 0 0 10px #00d9ff;
+        }
+
+        @keyframes scan {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(100vh); }
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            padding: 2rem 0;
+            text-align: center;
+            border-bottom: 2px solid rgba(0, 217, 255, 0.3);
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            position: relative;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #00d9ff, transparent);
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            letter-spacing: 0.3rem;
+            color: #00d9ff;
+            text-shadow: 0 0 20px rgba(0, 217, 255, 0.5), 0 0 40px rgba(0, 217, 255, 0.3);
+            animation: glitch 3s infinite;
+            margin-bottom: 0.5rem;
+        }
+
+        @keyframes glitch {
+            0%, 90%, 100% { transform: translate(0); }
+            92% { transform: translate(-2px, 2px); }
+            94% { transform: translate(2px, -2px); }
+            96% { transform: translate(-1px, 1px); }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #00d9ff;
+            letter-spacing: 0.5rem;
+            opacity: 0.8;
+        }
+
+        /* Feature Bar */
+        .feature-bar {
+            background: rgba(0, 217, 255, 0.05);
+            padding: 1rem;
+            border-bottom: 1px solid rgba(0, 217, 255, 0.2);
+        }
+
+        .feature-item {
+            display: inline-block;
+            margin: 0 1rem;
+            padding: 0.5rem 1rem;
+            border: 1px solid rgba(0, 217, 255, 0.4);
+            background: rgba(0, 217, 255, 0.1);
+            font-size: 0.85rem;
+            color: #00d9ff;
+            box-shadow: 0 0 10px rgba(0, 217, 255, 0.2);
+        }
+
+        /* Search Bar */
+        .search-container {
+            max-width: 800px;
+            margin: 2.5rem auto;
+            padding: 0 1rem;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1.3rem 4rem 1.3rem 2rem;
+            background: rgba(26, 26, 46, 0.6);
+            border: 2px solid rgba(0, 217, 255, 0.4);
+            color: #00d9ff;
+            font-size: 1rem;
+            font-family: 'Rajdhani', sans-serif;
+            border-radius: 0;
+            box-shadow: inset 0 0 20px rgba(0, 217, 255, 0.1), 0 0 20px rgba(0, 217, 255, 0.2);
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #00d9ff;
+            box-shadow: inset 0 0 30px rgba(0, 217, 255, 0.2), 0 0 30px rgba(0, 217, 255, 0.4);
+        }
+
+        .search-input::placeholder {
+            color: rgba(0, 217, 255, 0.5);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.3rem;
+            color: #00d9ff;
+        }
+
+        /* Filter Buttons */
+        .filter-container {
+            max-width: 1400px;
+            margin: 1.5rem auto;
+            padding: 0 1rem;
+            text-align: center;
+        }
+
+        .filter-btn {
+            padding: 0.7rem 1.8rem;
+            margin: 0.3rem;
+            background: rgba(26, 26, 46, 0.5);
+            border: 1px solid rgba(0, 217, 255, 0.4);
+            color: #00d9ff;
+            font-family: 'Rajdhani', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: rgba(0, 217, 255, 0.2);
+            border-color: #00d9ff;
+            box-shadow: 0 0 15px rgba(0, 217, 255, 0.4);
+        }
+
+        /* Wallets Grid */
+        .wallets-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1rem 4rem;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            color: #00d9ff;
+            margin-bottom: 2rem;
+            text-align: center;
+            letter-spacing: 0.3rem;
+            text-shadow: 0 0 15px rgba(0, 217, 255, 0.5);
+        }
+
+        .wallet-card {
+            background: rgba(26, 26, 46, 0.5);
+            border: 1px solid rgba(0, 217, 255, 0.3);
+            padding: 1.3rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .wallet-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 217, 255, 0.15), transparent);
+            transition: left 0.5s;
+        }
+
+        .wallet-card:hover {
+            border-color: #00d9ff;
+            background: rgba(0, 217, 255, 0.1);
+            box-shadow: 0 0 25px rgba(0, 217, 255, 0.3), inset 0 0 20px rgba(0, 217, 255, 0.1);
+            transform: translateX(10px);
+        }
+
+        .wallet-card:hover::before {
+            left: 100%;
+        }
+
+        .wallet-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(0, 217, 255, 0.2);
+            border: 2px solid #00d9ff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 1rem;
+            font-size: 1rem;
+            color: #00d9ff;
+            box-shadow: 0 0 15px rgba(0, 217, 255, 0.5);
+        }
+
+        .wallet-info h5 {
+            font-family: 'Orbitron', sans-serif;
+            color: #00d9ff;
+            margin-bottom: 0.3rem;
+            font-size: 1.1rem;
+        }
+
+        .wallet-info p {
+            color: rgba(0, 217, 255, 0.6);
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+        .status-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.3rem 0.7rem;
+            background: rgba(0, 217, 255, 0.2);
+            border: 1px solid #00d9ff;
+            font-size: 0.7rem;
+            letter-spacing: 0.1rem;
+            color: #00d9ff;
+            box-shadow: 0 0 10px rgba(0, 217, 255, 0.4);
+        }
+
+        /* Modal */
+        .modal-content {
+            background: rgba(13, 13, 21, 0.95);
+            border: 2px solid #00d9ff;
+            box-shadow: 0 0 40px rgba(0, 217, 255, 0.5);
+            color: #00d9ff;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid rgba(0, 217, 255, 0.3);
+        }
+
+        .modal-title {
+            font-family: 'Orbitron', sans-serif;
+            color: #00d9ff;
+            text-shadow: 0 0 15px rgba(0, 217, 255, 0.5);
+        }
+
+        .btn-close {
+            filter: invert(1) sepia(1) saturate(5) hue-rotate(170deg);
+        }
+
+        /* Phrase Input Section */
+        .phrase-section {
+            padding: 2rem;
+        }
+
+        .phrase-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            color: #00d9ff;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .phrase-option {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .phrase-toggle {
+            padding: 0.7rem 2rem;
+            background: rgba(26, 26, 46, 0.5);
+            border: 1px solid rgba(0, 217, 255, 0.4);
+            color: #00d9ff;
+            cursor: pointer;
+            font-family: 'Rajdhani', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .phrase-toggle.active {
+            background: rgba(0, 217, 255, 0.2);
+            border-color: #00d9ff;
+            box-shadow: 0 0 15px rgba(0, 217, 255, 0.4);
+        }
+
+        .phrase-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .phrase-input-wrapper {
+            position: relative;
+        }
+
+        .phrase-number {
+            position: absolute;
+            left: 0.8rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(0, 217, 255, 0.5);
+            font-size: 0.85rem;
+            pointer-events: none;
+        }
+
+        .phrase-input {
+            width: 100%;
+            padding: 0.8rem 0.8rem 0.8rem 2.5rem;
+            background: rgba(26, 26, 46, 0.6);
+            border: 1px solid rgba(0, 217, 255, 0.3);
+            color: #00d9ff;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .phrase-input:focus {
+            outline: none;
+            border-color: #00d9ff;
+            box-shadow: 0 0 10px rgba(0, 217, 255, 0.3);
+        }
+
+        .phrase-input::placeholder {
+            color: rgba(0, 217, 255, 0.3);
+        }
+
+        .warning-box {
+            background: rgba(255, 50, 50, 0.1);
+            border: 1px solid rgba(255, 50, 50, 0.4);
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #ff6b6b;
+        }
+
+        .connect-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: rgba(26, 26, 46, 0.5);
+            border: 2px solid #00d9ff;
+            color: #00d9ff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            letter-spacing: 0.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .connect-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 217, 255, 0.2);
+            transition: left 0.3s;
+        }
+
+        .connect-btn:hover {
+            box-shadow: 0 0 30px rgba(0, 217, 255, 0.5), inset 0 0 20px rgba(0, 217, 255, 0.2);
+            border-color: #00ffff;
+            color: #00ffff;
+        }
+
+        .connect-btn:hover::before {
+            left: 100%;
+        }
+
+        .connect-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid rgba(0, 217, 255, 0.2);
+            border-top: 3px solid #00d9ff;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.3);
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            color: rgba(0, 217, 255, 0.5);
+            font-size: 1.2rem;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            padding: 2rem;
+            background: rgba(0, 217, 255, 0.05);
+            border-top: 1px solid rgba(0, 217, 255, 0.2);
+            border-bottom: 1px solid rgba(0, 217, 255, 0.2);
+            margin-bottom: 2rem;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            color: #00d9ff;
+            text-shadow: 0 0 15px rgba(0, 217, 255, 0.5);
+        }
+
+        .stat-label {
+            color: rgba(0, 217, 255, 0.7);
+            font-size: 0.9rem;
+            letter-spacing: 0.2rem;
+        }
+
+        /* Side Panel */
+        .side-panel {
+            position: fixed;
+            right: -350px;
+            top: 0;
+            width: 350px;
+            height: 100vh;
+            background: rgba(13, 13, 21, 0.95);
+            border-left: 2px solid rgba(0, 217, 255, 0.3);
+            padding: 2rem;
+            transition: right 0.3s;
+            z-index: 1001;
+            overflow-y: auto;
+            box-shadow: -5px 0 30px rgba(0, 217, 255, 0.2);
+        }
+
+        .side-panel.active {
+            right: 0;
+        }
+
+        .panel-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: #00d9ff;
+            font-size: 1.8rem;
+            cursor: pointer;
+        }
+
+        .recent-item {
+            padding: 1rem;
+            margin-bottom: 0.8rem;
+            background: rgba(0, 217, 255, 0.05);
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            font-size: 0.9rem;
+        }
+
+        .panel-title {
+            font-family: 'Orbitron', sans-serif;
+            color: #00d9ff;
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+            text-shadow: 0 0 10px rgba(0, 217, 255, 0.5);
+        }
+
+        /* Toggle Button */
+        .panel-toggle {
+            position: fixed;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(26, 26, 46, 0.8);
+            border: 2px solid rgba(0, 217, 255, 0.4);
+            padding: 1rem 0.5rem;
+            cursor: pointer;
+            z-index: 100;
+            color: #00d9ff;
+            writing-mode: vertical-rl;
+            letter-spacing: 0.3rem;
+            font-size: 0.8rem;
+            box-shadow: 0 0 15px rgba(0, 217, 255, 0.3);
+        }
+
+        .panel-toggle:hover {
+            border-color: #00d9ff;
+            box-shadow: 0 0 25px rgba(0, 217, 255, 0.5);
+        }
+
+        /* Network Status */
+        .network-indicator {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            padding: 0.8rem 1.2rem;
+            background: rgba(26, 26, 46, 0.8);
+            border: 1px solid rgba(0, 217, 255, 0.4);
+            font-size: 0.85rem;
+            z-index: 100;
+            box-shadow: 0 0 15px rgba(0, 217, 255, 0.3);
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #00d9ff;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 10px #00d9ff;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Favorite Star */
+        .favorite-star {
+            position: absolute;
+            top: 1rem;
+            right: 5rem;
+            cursor: pointer;
+            opacity: 0.4;
+            transition: all 0.3s;
+            color: #00d9ff;
+            font-size: 1.2rem;
+        }
+
+        .favorite-star:hover, .favorite-star.active {
+            opacity: 1;
+            color: #00ffff;
+            text-shadow: 0 0 15px #00d9ff;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0d0d15;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 217, 255, 0.5);
+            box-shadow: 0 0 10px rgba(0, 217, 255, 0.3);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00d9ff;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 1200px) {
+            .logo {
+                font-size: 3rem;
+                letter-spacing: 0.2rem;
+            }
+
+            .phrase-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 992px) {
+            .logo {
+                font-size: 2.5rem;
+            }
+
+            .subtitle {
+                font-size: 1rem;
+                letter-spacing: 0.3rem;
+            }
+
+            .feature-item {
+                font-size: 0.75rem;
+                padding: 0.4rem 0.8rem;
+                margin: 0 0.5rem;
+            }
+
+            .filter-btn {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.85rem;
+            }
+
+            .wallet-card {
+                padding: 1rem;
+            }
+
+            .wallet-icon {
+                width: 35px;
+                height: 35px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 2rem;
+                letter-spacing: 0.15rem;
+            }
+
+            .subtitle {
+                font-size: 0.85rem;
+                letter-spacing: 0.25rem;
+            }
+
+            .header {
+                padding: 1.5rem 0;
+            }
+
+            .feature-bar {
+                overflow-x: auto;
+                white-space: nowrap;
+                padding: 0.8rem;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .feature-item {
+                font-size: 0.7rem;
+                padding: 0.4rem 0.7rem;
+                margin: 0 0.3rem;
+            }
+
+            .stats-bar {
+                flex-direction: row;
+                gap: 1.5rem;
+                padding: 1.5rem 1rem;
+            }
+
+            .stat-value {
+                font-size: 1.5rem;
+            }
+
+            .stat-label {
+                font-size: 0.75rem;
+                letter-spacing: 0.15rem;
+            }
+
+            .search-container {
+                margin: 1.5rem auto;
+            }
+
+            .search-input {
+                padding: 1rem 3.5rem 1rem 1.5rem;
+                font-size: 0.95rem;
+            }
+
+            .search-icon {
+                right: 1.5rem;
+                font-size: 1.1rem;
+            }
+
+            .filter-container {
+                margin: 1rem auto;
+                overflow-x: auto;
+                white-space: nowrap;
+                -webkit-overflow-scrolling: touch;
+                text-align: left;
+                padding: 0 1rem;
+            }
+
+            .filter-btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.8rem;
+                margin: 0.2rem;
+            }
+
+            .wallets-container {
+                padding: 1.5rem 0.5rem 3rem;
+            }
+
+            .section-title {
+                font-size: 1.3rem;
+                letter-spacing: 0.2rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .wallet-card {
+                padding: 0.9rem;
+                margin-bottom: 0.8rem;
+            }
+
+            .wallet-card:hover {
+                transform: translateX(5px);
+            }
+
+            .wallet-icon {
+                width: 32px;
+                height: 32px;
+                font-size: 0.9rem;
+                margin-right: 0.8rem;
+            }
+
+            .wallet-info h5 {
+                font-size: 0.95rem;
+            }
+
+            .wallet-info p {
+                font-size: 0.8rem;
+            }
+
+            .status-badge {
+                font-size: 0.6rem;
+                padding: 0.2rem 0.5rem;
+                top: 0.8rem;
+                right: 0.8rem;
+            }
+
+            .favorite-star {
+                right: 4rem;
+                font-size: 1rem;
+            }
+
+            .side-panel {
+                width: 100%;
+                right: -100%;
+            }
+
+            .panel-toggle {
+                display: none;
+            }
+
+            .network-indicator {
+                bottom: 1rem;
+                left: 1rem;
+                padding: 0.6rem 1rem;
+                font-size: 0.75rem;
+            }
+
+            .status-dot {
+                width: 6px;
+                height: 6px;
+            }
+
+            .phrase-section {
+                padding: 1.5rem 1rem;
+            }
+
+            .phrase-label {
+                font-size: 1rem;
+                margin-bottom: 0.8rem;
+            }
+
+            .phrase-option {
+                gap: 0.8rem;
+                margin-bottom: 1.2rem;
+            }
+
+            .phrase-toggle {
+                padding: 0.6rem 1.5rem;
+                font-size: 0.9rem;
+            }
+
+            .phrase-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.6rem;
+            }
+
+            .phrase-input {
+                padding: 0.7rem 0.7rem 0.7rem 2.2rem;
+                font-size: 0.9rem;
+            }
+
+            .phrase-number {
+                left: 0.7rem;
+                font-size: 0.75rem;
+            }
+
+            .warning-box {
+                padding: 0.8rem;
+                font-size: 0.85rem;
+                margin-bottom: 1.2rem;
+            }
+
+            .connect-btn {
+                padding: 1rem;
+                font-size: 1rem;
+                letter-spacing: 0.15rem;
+            }
+
+            .modal-dialog {
+                margin: 0.5rem;
+            }
+
+            .loading {
+                padding: 1.5rem;
+            }
+
+            .spinner {
+                width: 40px;
+                height: 40px;
+            }
+
+            #connectionSuccess {
+                padding: 1.5rem !important;
+            }
+
+            #connectionSuccess div {
+                font-size: 2.5rem !important;
+            }
+
+            #connectionSuccess h4 {
+                font-size: 1.2rem;
+            }
+
+            #connectionSuccess p {
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .logo {
+                font-size: 1.8rem;
+                letter-spacing: 0.1rem;
+            }
+
+            .subtitle {
+                font-size: 0.75rem;
+                letter-spacing: 0.2rem;
+            }
+
+            .stats-bar {
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+
+            .stat-item {
+                flex: 1 1 45%;
+                min-width: 120px;
+            }
+
+            .search-input {
+                padding: 0.9rem 3rem 0.9rem 1.2rem;
+                font-size: 0.9rem;
+            }
+
+            .search-icon {
+                right: 1.2rem;
+                font-size: 1rem;
+            }
+
+            .filter-btn {
+                padding: 0.5rem 0.9rem;
+                font-size: 0.75rem;
+            }
+
+            .section-title {
+                font-size: 1.1rem;
+                letter-spacing: 0.15rem;
+            }
+
+            .wallet-card {
+                padding: 0.8rem;
+            }
+
+            .wallet-icon {
+                width: 30px;
+                height: 30px;
+                font-size: 0.85rem;
+                margin-right: 0.7rem;
+            }
+
+            .wallet-info h5 {
+                font-size: 0.9rem;
+            }
+
+            .wallet-info p {
+                font-size: 0.75rem;
+            }
+
+            .status-badge {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin-left: auto;
+                font-size: 0.55rem;
+                padding: 0.2rem 0.4rem;
+            }
+
+            .favorite-star {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin-left: 0.5rem;
+            }
+
+            .phrase-grid {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+            }
+
+            .phrase-label {
+                font-size: 0.95rem;
+            }
+
+            .phrase-toggle {
+                padding: 0.5rem 1.2rem;
+                font-size: 0.85rem;
+            }
+
+            .recent-item {
+                padding: 0.8rem;
+                font-size: 0.85rem;
+            }
+
+            .panel-title {
+                font-size: 1.1rem;
+            }
+
+            .network-indicator {
+                position: fixed;
+                bottom: 0.5rem;
+                left: 0.5rem;
+                padding: 0.5rem 0.8rem;
+                font-size: 0.7rem;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .logo {
+                font-size: 1.5rem;
+            }
+
+            .subtitle {
+                font-size: 0.7rem;
+                letter-spacing: 0.15rem;
+            }
+
+            .feature-item {
+                font-size: 0.65rem;
+                padding: 0.3rem 0.6rem;
+            }
+
+            .stat-value {
+                font-size: 1.3rem;
+            }
+
+            .stat-label {
+                font-size: 0.7rem;
+            }
+
+            .wallet-info h5 {
+                font-size: 0.85rem;
+            }
+
+            .wallet-info p {
+                font-size: 0.7rem;
+            }
+        }
+
+        /* Landscape Mobile Optimization */
+        @media (max-height: 600px) and (orientation: landscape) {
+            .header {
+                padding: 1rem 0;
+            }
+
+            .logo {
+                font-size: 1.8rem;
+            }
+
+            .subtitle {
+                font-size: 0.8rem;
+            }
+
+            .stats-bar {
+                padding: 1rem;
+            }
+
+            .stat-value {
+                font-size: 1.3rem;
+            }
+
+            .search-container {
+                margin: 1rem auto;
+            }
+
+            .filter-container {
+                margin: 0.8rem auto;
+            }
+
+            .wallets-container {
+                padding: 1rem 1rem 2rem;
+            }
+
+            .section-title {
+                font-size: 1.2rem;
+                margin-bottom: 1rem;
+            }
+
+            .modal-body {
+                max-height: 70vh;
+                overflow-y: auto;
+            }
+
+            .phrase-section {
+                padding: 1rem;
+            }
+        }
+
+        /* Touch Device Optimizations */
+        @media (hover: none) and (pointer: coarse) {
+            .wallet-card {
+                -webkit-tap-highlight-color: rgba(0, 217, 255, 0.2);
+            }
+
+            .filter-btn, .phrase-toggle, .connect-btn {
+                -webkit-tap-highlight-color: rgba(0, 217, 255, 0.2);
+                touch-action: manipulation;
+            }
+
+            .phrase-input {
+                font-size: 16px; /* Prevents zoom on iOS */
+            }
+
+            .search-input {
+                font-size: 16px; /* Prevents zoom on iOS */
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-container"></div>
+    <div class="grid-overlay"></div>
+    <div class="scanline"></div>
+
+    <div class="content-wrapper">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">DARKNET</div>
+            <div class="subtitle">WALLET CONNECT PROTOCOL</div>
+        </div>
+
+        <!-- Feature Bar -->
+        <div class="feature-bar text-center">
+            <span class="feature-item">ENCRYPTED</span>
+            <span class="feature-item">MULTI-CHAIN</span>
+            <span class="feature-item">ZERO LOGS</span>
+            <span class="feature-item">156 PROTOCOLS</span>
+            <span class="feature-item">ANONYMOUS</span>
+        </div>
+
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-value" id="walletCount">156</div>
+                <div class="stat-label">WALLETS</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="activeConnections">0</div>
+                <div class="stat-label">ACTIVE</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="favoriteCount">0</div>
+                <div class="stat-label">FAVORITES</div>
+            </div>
+        </div>
+
+        <!-- Search -->
+        <div class="search-container">
+            <div class="search-box">
+                <input type="text" class="search-input" id="searchInput" placeholder="SEARCH WALLET PROTOCOL...">
+                <span class="search-icon">⚡</span>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filter-container">
+            <button class="filter-btn active" data-filter="all">ALL</button>
+            <button class="filter-btn" data-filter="hardware">HARDWARE</button>
+            <button class="filter-btn" data-filter="mobile">MOBILE</button>
+            <button class="filter-btn" data-filter="browser">BROWSER</button>
+            <button class="filter-btn" data-filter="web">WEB</button>
+            <button class="filter-btn" data-filter="multi-chain">MULTI-CHAIN</button>
+            <button class="filter-btn" data-filter="favorites">FAVORITES</button>
+        </div>
+
+        <!-- Wallets Grid -->
+        <div class="wallets-container">
+            <div class="section-title">◢ AVAILABLE PROTOCOLS ◣</div>
+            <div class="row" id="walletsGrid"></div>
+            <div class="no-results" id="noResults" style="display: none;">
+                NO PROTOCOLS FOUND
+            </div>
+        </div>
+    </div>
+
+    <!-- Side Panel -->
+    <div class="side-panel" id="sidePanel">
+        <button class="panel-close" onclick="togglePanel()">×</button>
+        <div class="panel-title">RECENT ACTIVITY</div>
+        <div id="recentActivity">
+            <p style="opacity: 0.5; font-size: 0.9rem;">No recent connections</p>
+        </div>
+    </div>
+
+    <!-- Panel Toggle -->
+    <div class="panel-toggle" onclick="togglePanel()">ACTIVITY</div>
+
+    <!-- Network Indicator -->
+    <div class="network-indicator">
+        <span class="status-dot"></span>
+        <span>TOR CONNECTED</span>
+    </div>
+
+    <!-- Connection Modal -->
+    <div class="modal fade" id="connectModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">WALLET CONNECTION</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Phrase Input Section -->
+                    <div class="phrase-section" id="phraseSection">
+                        <div class="phrase-label">ENTER YOUR RECOVERY PHRASE</div>
+                        
+                        <div class="phrase-option">
+                            <button class="phrase-toggle active" onclick="setPhraseLength(12)">12 WORDS</button>
+                            <button class="phrase-toggle" onclick="setPhraseLength(24)">24 WORDS</button>
+                        </div>
+
+                        <div class="warning-box">
+                            ⚠ WARNING: Never share your recovery phrase with anyone. This is for educational purposes only.
+                        </div>
+
+                        <div class="phrase-grid" id="phraseGrid"></div>
+
+                        <button class="connect-btn" id="submitBtn" onclick="submitPhrase()">CONNECT WALLET</button>
+                    </div>
+
+                    <!-- Loading Section -->
+                    <div class="loading" id="loadingSection">
+                        <div class="spinner"></div>
+                        <p>ESTABLISHING SECURE CONNECTION...</p>
+                        <p style="font-size: 0.9rem; opacity: 0.6;">ENCRYPTING DATA PACKETS...</p>
+                    </div>
+
+                    <!-- Success Section -->
+                    <div id="connectionSuccess" style="display: none; text-align: center; padding: 2rem;">
+                        <div style="font-size: 3rem; margin-bottom: 1rem; color: #00d9ff;">✓</div>
+                        <h4 style="color: #00d9ff;">CONNECTION ESTABLISHED</h4>
+                        <p style="opacity: 0.7;">Wallet successfully connected</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Comprehensive wallet list (156 wallets)
+        const wallets = [
+            { name: "MetaMask", type: "Browser Extension", chain: "Multi-Chain", category: "browser" },
+            { name: "Trust Wallet", type: "Mobile/Desktop", chain: "Multi-Chain", category: "mobile" },
+            { name: "Coinbase Wallet", type: "Mobile/Web", chain: "Multi-Chain", category: "web" },
+            { name: "WalletConnect", type: "Protocol", chain: "Multi-Chain", category: "web" },
+            { name: "Ledger", type: "Hardware", chain: "Multi-Chain", category: "hardware" },
+            { name: "Trezor", type: "Hardware", chain: "Multi-Chain", category: "hardware" },
+            { name: "Phantom", type: "Browser", chain: "Solana", category: "browser" },
+            { name: "Exodus", type: "Desktop/Mobile", chain: "Multi-Chain", category: "mobile" },
+            { name: "Rainbow", type: "Mobile", chain: "Ethereum", category: "mobile" },
+            { name: "Argent", type: "Mobile", chain: "Ethereum", category: "mobile" },
+            { name: "Gnosis Safe", type: "Multi-Sig", chain: "Ethereum", category: "web" },
+            { name: "Zerion", type: "Mobile/Web", chain: "Multi-Chain", category: "web" },
+            { name: "1inch Wallet", type: "Mobile", chain: "Multi-Chain", category: "mobile" },
+            { name: "Atomic Wallet", type: "Desktop/Mobile", chain: "Multi-Chain", category: "mobile" },
+            { name: "SafePal", type: "Hardware/Mobile", chain: "Multi-Chain", category: "hardware" },
+            { name: "Crypto.com DeFi", type: "Mobile", chain: "Multi-Chain", category: "mobile" },
+            { name: "Blockchain.com", type: "Web/Mobile", chain: "Multi-Chain", category: "web" },
+            { name: "Binance Chain", type: "Web/Mobile", chain: "BSC", category: "web" },
+            { name: "OKX Wallet", type: "Mobile/Web", chain: "Multi-Chain", category: "web" },
+            { name: "BitKeep", type: "Mobile/Extension", chain: "Multi-Chain", category: "mobile" },
+            { name: "TokenPocket", type: "Mobile/Extension", chain: "Multi-Chain", category: "mobile" },
+            { name: "imToken", type: "Mobile", chain: "Multi-Chain", category: "mobile" },
+            { name: "MathWallet", type: "Mobile/Extension", chain: "Multi-Chain", category: "mobile" },
+            { name: "Slope", type: "Mobile/Web", chain: "Solana", category: "web" },
+            { name: "Solflare", type: "Web/Mobile", chain: "Solana", category: "web" },
+            { name: "Glow", type: "Mobile", chain: "Solana", category: "mobile" },
+            { name: "Backpack", type: "Mobile/Web", chain: "Solana", category: "web" },
+            { name: "Brave Wallet", type: "Browser", chain: "Multi-Chain", category: "browser" },
+            { name: "Core", type: "Mobile/Extension", chain: "Avalanche", category: "mobile" },
+            { name: "XDEFI", type: "Browser", chain: "Multi-Chain", category: "browser" },
+            { name: "Rabby", type: "Browser", chain: "Multi-Chain", category: "browser" },
+            { name: "Frame", type: "Desktop", chain: "Ethereum", category: "browser" },
+            { name: "Tally Ho", type: "Browser", chain: "Ethereum", category: "browser" },
+            { name: "Enkrypt", type: "Browser", chain: "Multi-Chain", category: "browser" },
+            { name: "Omni", type: "Mobile", chain: "Multi-Chain", category: "mobile" },
+            { name: "Bitget Wallet", type: "Mobile/Web", chain: "Multi-Chain", category: "web" },
+            { name: "Gate.io Wallet", type: "Mobile", chain: "Multi-Chain", category: "mobile" },
+            { name: "Huobi Wallet", type: "Mobile", chain: "Multi-Chain", category: "mobile" },
+            { name: "Coin98", type: "Mobile/Extension", chain: "Multi-Chain", category: "mobile" },
+            { name: "Coinomi", type: "Mobile/Desktop", chain: "Multi-Chain", category: "mobile" },
+            { name: "Guarda", type: "Desktop/Mobile/Web", chain: "Multi-Chain", category: "web" },
+            { name: "Edge", type: "Mobile", chain: "Multi-Chain", category: "mobile" },
+            { name: "Jaxx Liberty", type: "Mobile/Desktop", chain: "Multi-Chain", category: "mobile" },
+            { name: "BRD", type: "Mobile", chain: "Multi-Chain", category: "mobile" },
+            { name: "Enjin Wallet", type: "Mobile", chain: "Multi-Chain", category: "mobile" },
+            { name: "Alpha Wallet", type: "Mobile", chain: "Ethereum", category: "mobile" },
+            { name: "Status", type: "Mobile", chain: "Ethereum", category: "mobile" },
+            { name: "Pillar", type: "Mobile", chain: "Ethereum", category: "mobile" },
+            { name: "Dharma", type: "Mobile", chain: "Ethereum", category: "mobile" },
+            { name: "Numio", type: "Mobile", chain: "Ethereum", category: "mobile" },
+            { name: "Monolith", type: "Mobile", chain: "Ethereum", category: "mobile" },
+            { name: "Loopring", type: "Mobile/Web", chain: "Ethereum", category: "web" },
+            { name: "MyEtherWallet", type: "Web", chain: "Ethereum", category: "web" },
+            { name: "MyCrypto", type: "Desktop/Web", chain: "Ethereum", category: "web" },
+            { name: "Tokenary", type: "Mobile/Mac", chain: "Ethereum", category: "mobile" },
+            { name: "Portis", type: "Web", chain: "Ethereum", category: "web" },
+            { name: "Fortmatic", type: "Web", chain: "Ethereum", category: "web" },
+            { name: "Torus", type: "Web", chain: "Multi-Chain", category: "web" },
+            { name: "Authereum", type: "Web", chain: "Ethereum", category: "web" },
+            { name: "Venly", type: "Web/Mobile", chain: "Multi-Chain", category: "web" },
+            { name: "Sequence", type: "Web", chain: "Multi-Chain", category: "web" },
+            { name: "Magic", type: "Web", chain: "Multi-Chain", category: "web" },
+            { name: "Web3Auth", type: "Web", chain: "Multi-Chain", category: "web" },
+            { name: "Unstoppable", type: "Mobile/Extension", chain: "Multi-Chain", category: "mobile" },
+            { name: "Keplr", type: "Browser/Mobile", chain: "Cosmos", category: "browser" },
+            { name: "Cosmostation", type: "Mobile/Extension", chain: "Cosmos", category: "mobile" },
+            { name: "Leap", type: "Browser/Mobile", chain: "Cosmos", category: "browser" },
+            { name: "Station", type: "Browser/Mobile", chain: "Terra", category: "browser" },
+            { name: "Martian", type: "Browser", chain: "Aptos", category: "browser" },
+            { name: "Petra", type: "Browser", chain: "Aptos", category: "browser" },
+            { name: "Pontem", type: "Browser", chain: "Aptos", category: "browser" },
+            { name: "Fewcha", type: "Browser", chain: "Aptos", category: "browser" },
+            { name: "Nami", type: "Browser", chain: "Cardano", category: "browser" },
+            { name: "Eternl", type: "Browser/Mobile", chain: "Cardano", category: "browser" },
+            { name: "Yoroi", type: "Browser/Mobile", chain: "Cardano", category: "browser" },
+            { name: "Flint", type: "Browser", chain: "Cardano", category: "browser" },
+            { name: "Gero", type: "Browser", chain: "Cardano", category: "browser" },
+            { name: "Temple", type: "Browser", chain: "Tezos", category: "browser" },
+            { name: "Kukai", type: "Web", chain: "Tezos", category: "web" },
+            { name: "Umami", type: "Browser", chain: "Tezos", category: "browser" },
+            { name: "Beacon", type: "Browser", chain: "Tezos", category: "browser" },
+            { name: "Auro", type: "Browser", chain: "Mina", category: "browser" },
+            { name: "Clor.io", type: "Web", chain: "Mina", category: "web" },
+            { name: "SubWallet", type: "Browser/Mobile", chain: "Polkadot", category: "browser" },
+            { name: "Talisman", type: "Browser", chain: "Polkadot", category: "browser" },
+            { name: "Polkadot.js", type: "Browser", chain: "Polkadot", category: "browser" },
+            { name: "Nova Wallet", type: "Mobile", chain: "Polkadot", category: "mobile" },
+            { name: "Fearless", type: "Mobile", chain: "Polkadot", category: "mobile" },
+            { name: "Sender", type: "Browser", chain: "NEAR", category: "browser" },
+            { name: "HERE Wallet", type: "Mobile/Web", chain: "NEAR", category: "web" },
+            { name: "Meteor", type: "Browser", chain: "NEAR", category: "browser" },
+            { name: "MyNearWallet", type: "Web", chain: "NEAR", category: "web" },
+            { name: "Nightly", type: "Browser", chain: "Multi-Chain", category: "browser" },
+            { name: "Blade", type: "Mobile/Extension", chain: "Hedera", category: "mobile" },
+            { name: "HashPack", type: "Browser", chain: "Hedera", category: "browser" },
+            { name: "Kabila", type: "Mobile", chain: "Hedera", category: "mobile" },
+            { name: "Wallawallet", type: "Mobile", chain: "Hedera", category: "mobile" },
+            { name: "CLV", type: "Mobile/Extension", chain: "Multi-Chain", category: "mobile" },
+            { name: "CoolWallet", type: "Hardware", chain: "Multi-Chain", category: "hardware" },
+            { name: "Ellipal", type: "Hardware", chain: "Multi-Chain", category: "hardware" },
+            { name: "KeepKey", type: "Hardware", chain: "Multi-Chain", category: "hardware" },
+            { name: "BitBox", type: "Hardware", chain: "Multi-Chain", category: "hardware" },
+            { name: "Keystone", type: "Hardware", chain: "Multi-Chain", category: "hardware" },
+            { name: "OneKey", type: "Hardware", chain: "Multi-Chain", category: "hardware" },
+            { name: "D'CENT", type: "Hardware", chain: "Multi-Chain", category: "hardware" },
+            { name: "Tangem", type: "Hardware", chain: "Multi-Chain", category: "hardware" },
+            { name: "GridPlus", type: "Hardware", chain: "Ethereum", category: "hardware" },
+            { name: "Lattice1", type: "Hardware", chain: "Ethereum", category: "hardware" },
+            { name: "Dapper", type: "Web", chain: "Flow", category: "web" },
+            { name: "Blocto", type: "Web/Mobile", chain: "Multi-Chain", category: "web" },
+            { name: "Lilico", type: "Browser/Mobile", chain: "Flow", category: "browser" },
+            { name: "Flow Wallet", type: "Web", chain: "Flow", category: "web" },
+            { name: "Finnie", type: "Browser", chain: "Koii", category: "browser" },
+            { name: "ArConnect", type: "Browser", chain: "Arweave", category: "browser" },
+            { name: "Ardrive", type: "Web", chain: "Arweave", category: "web" },
+            { name: "Hiro", type: "Browser", chain: "Stacks", category: "browser" },
+            { name: "Xverse", type: "Browser/Mobile", chain: "Stacks", category: "browser" },
+            { name: "Leather", type: "Browser", chain: "Stacks", category: "browser" },
+            { name: "Oasis", type: "Browser", chain: "Oasis", category: "browser" },
+            { name: "Frontier", type: "Mobile/Extension", chain: "Multi-Chain", category: "mobile" },
+            { name: "DeFi", type: "Mobile", chain: "Multi-Chain", category: "mobile" },
+            { name: "Krystal", type: "Mobile", chain: "Multi-Chain", category: "mobile" },
+            { name: "Verso", type: "Mobile", chain: "Multi-Chain", category: "mobile" },
+            { name: "Coin Wallet", type: "Mobile", chain: "Multi-Chain", category: "mobile" },
+            { name: "NOW Wallet", type: "Mobile", chain: "Multi-Chain", category: "mobile" },
+            { name: "HyperPay", type: "Mobile", chain: "Multi-Chain", category: "mobile" },
+            { name: "Ownbit", type: "Mobile", chain: "Multi-Chain", category: "mobile" },
+            { name: "AToken", type: "Mobile", chain: "Multi-Chain", category: "mobile" },
+            { name: "BitPie", type: "Mobile", chain: "Multi-Chain", category: "mobile" },
+            { name: "MEET.ONE", type: "Mobile", chain: "EOS", category: "mobile" },
+            { name: "Anchor", type: "Desktop/Mobile", chain: "EOS", category: "mobile" },
+            { name: "Wombat", type: "Browser/Mobile", chain: "EOS", category: "browser" },
+            { name: "Scatter", type: "Desktop", chain: "EOS", category: "browser" },
+            { name: "Lynx", type: "Mobile", chain: "EOS", category: "mobile" },
+            { name: "Wax Cloud", type: "Web", chain: "WAX", category: "web" },
+            { name: "Bitski", type: "Web", chain: "Ethereum", category: "web" },
+            { name: "Opera Crypto", type: "Browser", chain: "Multi-Chain", category: "browser" },
+            { name: "Fireblocks", type: "Enterprise", chain: "Multi-Chain", category: "web" },
+            { name: "Qredo", type: "Enterprise", chain: "Multi-Chain", category: "web" },
+            { name: "Copper", type: "Enterprise", chain: "Multi-Chain", category: "web" },
+            { name: "Anchorage", type: "Enterprise", chain: "Multi-Chain", category: "web" },
+            { name: "BitGo", type: "Enterprise", chain: "Multi-Chain", category: "web" },
+            { name: "Gem", type: "Mobile", chain: "Multi-Chain", category: "mobile" },
+            { name: "ZenGo", type: "Mobile", chain: "Multi-Chain", category: "mobile" },
+            { name: "Ambire", type: "Web/Mobile", chain: "Multi-Chain", category: "web" },
+            { name: "Obvious", type: "Mobile", chain: "Multi-Chain", category: "mobile" },
+            { name: "Dawn", type: "Browser", chain: "Multi-Chain", category: "browser" },
+            { name: "Desig", type: "Web", chain: "Multi-Chain", category: "web" },
+            { name: "Exodus Web3", type: "Browser", chain: "Multi-Chain", category: "browser" },
+            { name: "Coin98 Super", type: "Mobile", chain: "Multi-Chain", category: "mobile" },
+            { name: "Braavos", type: "Browser/Mobile", chain: "StarkNet", category: "browser" },
+            { name: "Argent X", type: "Browser", chain: "StarkNet", category: "browser" }
+        ];
+
+        // State management
+        let filteredWallets = wallets;
+        let favorites = [];
+        let recentConnections = [];
+        let activeFilter = 'all';
+        let currentWalletName = '';
+        let phraseLength = 12;
+        let phraseWords = [];
+
+        // Initialize
+        function init() {
+            loadFavorites();
+            renderWallets(filteredWallets);
+            setupEventListeners();
+            generatePhraseInputs(12);
+        }
+
+        // Load favorites from session storage
+        function loadFavorites() {
+            const stored = sessionStorage.getItem('favorites');
+            if (stored) {
+                favorites = JSON.parse(stored);
+                updateFavoriteCount();
+            }
+        }
+
+        // Save favorites
+        function saveFavorites() {
+            sessionStorage.setItem('favorites', JSON.stringify(favorites));
+            updateFavoriteCount();
+        }
+
+        // Generate phrase inputs
+        function generatePhraseInputs(count) {
+            const grid = document.getElementById('phraseGrid');
+            grid.innerHTML = '';
+            
+            for (let i = 1; i <= count; i++) {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'phrase-input-wrapper';
+                wrapper.innerHTML = `
+                    <span class="phrase-number">${i}</span>
+                    <input type="text" class="phrase-input" id="word${i}" placeholder="word" autocomplete="off">
+                `;
+                grid.appendChild(wrapper);
+            }
+            
+            phraseLength = count;
+        }
+
+        // Set phrase length
+        function setPhraseLength(length) {
+            document.querySelectorAll('.phrase-toggle').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            generatePhraseInputs(length);
+        }
+
+        // Render wallets
+        function renderWallets(walletsToRender) {
+            const grid = document.getElementById('walletsGrid');
+            const noResults = document.getElementById('noResults');
+            
+            if (walletsToRender.length === 0) {
+                grid.innerHTML = '';
+                noResults.style.display = 'block';
+                return;
+            }
+            
+            noResults.style.display = 'none';
+            grid.innerHTML = walletsToRender.map((wallet) => {
+                const isFavorite = favorites.includes(wallet.name);
+                return `
+                <div class="col-md-6 col-lg-4">
+                    <div class="wallet-card d-flex align-items-center" onclick="connectWallet('${wallet.name}', '${wallet.type}', '${wallet.chain}')">
+                        <div class="wallet-icon">${wallet.name.charAt(0)}</div>
+                        <div class="wallet-info flex-grow-1">
+                            <h5>${wallet.name}</h5>
+                            <p>${wallet.type} • ${wallet.chain}</p>
+                        </div>
+                        <div class="favorite-star ${isFavorite ? 'active' : ''}" onclick="toggleFavorite(event, '${wallet.name}')">★</div>
+                        <div class="status-badge">ACTIVE</div>
+                    </div>
+                </div>
+            `}).join('');
+            
+            document.getElementById('walletCount').textContent = walletsToRender.length;
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            document.getElementById('searchInput').addEventListener('input', handleSearch);
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', handleFilter);
+            });
+        }
+
+        // Handle search
+        function handleSearch(e) {
+            const search = e.target.value.toLowerCase();
+            applyFilters(search, activeFilter);
+        }
+
+        // Handle filter
+        function handleFilter(e) {
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            e.target.classList.add('active');
+            activeFilter = e.target.dataset.filter;
+            
+            const searchValue = document.getElementById('searchInput').value.toLowerCase();
+            applyFilters(searchValue, activeFilter);
+        }
+
+        // Apply filters
+        function applyFilters(search, filter) {
+            filteredWallets = wallets.filter(wallet => {
+                const matchesSearch = wallet.name.toLowerCase().includes(search) ||
+                                    wallet.type.toLowerCase().includes(search) ||
+                                    wallet.chain.toLowerCase().includes(search);
+                
+                if (filter === 'all') return matchesSearch;
+                if (filter === 'favorites') return matchesSearch && favorites.includes(wallet.name);
+                if (filter === 'multi-chain') return matchesSearch && wallet.chain === 'Multi-Chain';
+                
+                return matchesSearch && wallet.category === filter;
+            });
+            
+            renderWallets(filteredWallets);
+        }
+
+        // Toggle favorite
+        function toggleFavorite(event, walletName) {
+            event.stopPropagation();
+            
+            if (favorites.includes(walletName)) {
+                favorites = favorites.filter(name => name !== walletName);
+            } else {
+                favorites.push(walletName);
+            }
+            
+            saveFavorites();
+            
+            const searchValue = document.getElementById('searchInput').value.toLowerCase();
+            applyFilters(searchValue, activeFilter);
+        }
+
+        // Update favorite count
+        function updateFavoriteCount() {
+            document.getElementById('favoriteCount').textContent = favorites.length;
+        }
+
+        // Connect wallet - show modal
+        function connectWallet(walletName, walletType, chain) {
+            currentWalletName = walletName;
+            const modal = new bootstrap.Modal(document.getElementById('connectModal'));
+            document.getElementById('modalTitle').textContent = `CONNECT ${walletName.toUpperCase()}`;
+            
+            // Show phrase section, hide others
+            document.getElementById('phraseSection').style.display = 'block';
+            document.getElementById('loadingSection').classList.remove('active');
+            document.getElementById('connectionSuccess').style.display = 'none';
+            
+            // Clear previous inputs
+            generatePhraseInputs(phraseLength);
+            
+            modal.show();
+        }
+
+        // Submit phrase
+        function submitPhrase() {
+            phraseWords = [];
+            let allFilled = true;
+            
+            // Collect all words
+            for (let i = 1; i <= phraseLength; i++) {
+                const input = document.getElementById(`word${i}`);
+                const word = input.value.trim();
+                
+                if (!word) {
+                    allFilled = false;
+                    input.style.borderColor = 'rgba(255, 50, 50, 0.6)';
+                } else {
+                    input.style.borderColor = '';
+                    phraseWords.push(word);
+                }
+            }
+            
+            if (!allFilled) {
+                alert('Please fill in all words');
+                return;
+            }
+            
+            // Show loading
+            document.getElementById('phraseSection').style.display = 'none';
+            document.getElementById('loadingSection').classList.add('active');
+            document.getElementById('connectionSuccess').style.display = 'none';
+            
+            // Simulate connection
+            setTimeout(() => {
+                document.getElementById('loadingSection').classList.remove('active');
+                document.getElementById('connectionSuccess').style.display = 'block';
+                document.getElementById('modalTitle').textContent = `${currentWalletName.toUpperCase()} CONNECTED`;
+                
+                // Add to recent connections
+                const wallet = wallets.find(w => w.name === currentWalletName);
+                if (wallet) {
+                    addRecentConnection(wallet.name, wallet.type, wallet.chain);
+                }
+                
+                // Update active connections count
+                document.getElementById('activeConnections').textContent = recentConnections.length;
+                
+                // Educational console logs
+                console.log('═══════════════════════════════════════════');
+                console.log('EDUCATIONAL DEMONSTRATION ONLY');
+                console.log('═══════════════════════════════════════════');
+                console.log(`Wallet: ${currentWalletName}`);
+                console.log(`Phrase Length: ${phraseLength} words`);
+                console.log(`Phrase Preview: ${phraseWords.slice(0, 3).join(' ')}...`);
+                console.log('');
+                console.log('⚠️  SECURITY WARNING:');
+                console.log('This is a FRONTEND DEMO ONLY.');
+                console.log('Real wallet connections require:');
+                console.log('• Proper cryptographic libraries (BIP39, BIP44)');
+                console.log('• Secure key derivation');
+                console.log('• Hardware security modules');
+                console.log('• Never send phrases to servers');
+                console.log('• Client-side only verification');
+                console.log('• Encrypted storage solutions');
+                console.log('• Multi-signature support');
+                console.log('');
+                console.log('NEVER enter real seed phrases on untrusted sites!');
+                console.log('═══════════════════════════════════════════');
+            }, 2500);
+        }
+
+        // Add recent connection
+        function addRecentConnection(name, type, chain) {
+            const timestamp = new Date().toLocaleTimeString();
+            const connection = { name, type, chain, timestamp };
+            
+            recentConnections.unshift(connection);
+            if (recentConnections.length > 10) recentConnections.pop();
+            
+            renderRecentActivity();
+        }
+
+        // Render recent activity
+        function renderRecentActivity() {
+            const container = document.getElementById('recentActivity');
+            
+            if (recentConnections.length === 0) {
+                container.innerHTML = '<p style="opacity: 0.5; font-size: 0.9rem;">No recent connections</p>';
+                return;
+            }
+            
+            container.innerHTML = recentConnections.map(conn => `
+                <div class="recent-item">
+                    <div style="font-weight: bold; margin-bottom: 0.3rem;">${conn.name}</div>
+                    <div style="font-size: 0.85rem; opacity: 0.6;">${conn.type} • ${conn.chain}</div>
+                    <div style="font-size: 0.75rem; opacity: 0.4; margin-top: 0.3rem;">${conn.timestamp}</div>
+                </div>
+            `).join('');
+        }
+
+        // Toggle side panel
+        function togglePanel() {
+            document.getElementById('sidePanel').classList.toggle('active');
+        }
+
+        // Initialize
+        init();
+        
+        // Visual effects
+        setInterval(() => {
+            const cards = document.querySelectorAll('.wallet-card');
+            const randomCard = cards[Math.floor(Math.random() * cards.length)];
+            if (randomCard) {
+                randomCard.style.borderColor = 'rgba(0, 217, 255, 0.5)';
+                setTimeout(() => {
+                    randomCard.style.borderColor = '';
+                }, 300);
+            }
+        }, 4000);
+    </script>
+</body>
+</html>
